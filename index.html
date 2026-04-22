@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chinese Flashcards</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .card {
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      padding: 20px;
+      width: 320px;
+      text-align: center;
+      margin: 10px;
+    }
+    button {
+      margin: 5px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .list {
+      max-width: 600px;
+      width: 100%;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      padding: 6px 0;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<button onclick="toggleList()">Toon overzicht</button>
+
+<div id="app"></div>
+
+<script>
+const flashcards = [
+  { nl: "Hallo", zh: "你好 (nǐ hǎo)" },
+  { nl: "Dag", zh: "再见 (zài jiàn)" },
+  { nl: "Dank je", zh: "谢谢 (xièxie)" },
+  { nl: "Alsjeblieft", zh: "请 (qǐng)" },
+  { nl: "Sorry", zh: "对不起 (duìbuqǐ)" },
+  { nl: "Ja", zh: "是 (shì)" },
+  { nl: "Nee", zh: "不 (bù)" },
+  { nl: "Misschien", zh: "也许 (yěxǔ)" },
+  { nl: "Vandaag", zh: "今天 (jīntiān)" },
+  { nl: "Morgen", zh: "明天 (míngtiān)" },
+  { nl: "Gisteren", zh: "昨天 (zuótiān)" },
+  { nl: "Water", zh: "水 (shuǐ)" },
+  { nl: "Thee", zh: "茶 (chá)" },
+  { nl: "Koffie", zh: "咖啡 (kāfēi)" },
+  { nl: "Eten", zh: "食物 (shíwù)" },
+  { nl: "Rijst", zh: "米饭 (mǐfàn)" },
+  { nl: "Brood", zh: "面包 (miànbāo)" },
+  { nl: "Appel", zh: "苹果 (píngguǒ)" },
+  { nl: "Huis", zh: "房子 (fángzi)" },
+  { nl: "Auto", zh: "车 (chē)" },
+  { nl: "Straat", zh: "街道 (jiēdào)" },
+  { nl: "School", zh: "学校 (xuéxiào)" },
+  { nl: "Werk", zh: "工作 (gōngzuò)" },
+  { nl: "Vriend", zh: "朋友 (péngyǒu)" },
+  { nl: "Familie", zh: "家庭 (jiātíng)" },
+  { nl: "Man", zh: "男人 (nánrén)" },
+  { nl: "Vrouw", zh: "女人 (nǚrén)" },
+  { nl: "Kind", zh: "孩子 (háizi)" },
+  { nl: "Tijd", zh: "时间 (shíjiān)" },
+  { nl: "Dag (licht)", zh: "白天 (báitiān)" },
+  { nl: "Nacht", zh: "夜晚 (yèwǎn)" },
+  { nl: "Goed", zh: "好 (hǎo)" },
+  { nl: "Slecht", zh: "坏 (huài)" },
+  { nl: "Groot", zh: "大 (dà)" },
+  { nl: "Klein", zh: "小 (xiǎo)" },
+  { nl: "Warm", zh: "热 (rè)" },
+  { nl: "Koud", zh: "冷 (lěng)" },
+  { nl: "Open", zh: "开 (kāi)" },
+  { nl: "Gesloten", zh: "关 (guān)" },
+  { nl: "Kopen", zh: "买 (mǎi)" },
+  { nl: "Verkopen", zh: "卖 (mài)" },
+  { nl: "Praten", zh: "说 (shuō)" },
+  { nl: "Luisteren", zh: "听 (tīng)" },
+  { nl: "Kijken", zh: "看 (kàn)" },
+  { nl: "Gaan", zh: "去 (qù)" },
+  { nl: "Komen", zh: "来 (lái)" },
+  { nl: "Geven", zh: "给 (gěi)" },
+  { nl: "Nemen", zh: "拿 (ná)" },
+  { nl: "Begrijpen", zh: "懂 (dǒng)" },
+  { nl: "Leren", zh: "学习 (xuéxí)" }
+];
+
+let index = 0;
+let showChinese = false;
+let showList = false;
+
+function speak(text) {
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "zh-CN";
+  speechSynthesis.speak(utterance);
+}
+
+function toggleList() {
+  showList = !showList;
+  render();
+}
+
+function next() {
+  index = (index + 1) % flashcards.length;
+  showChinese = false;
+  render();
+}
+
+function prev() {
+  index = (index - 1 + flashcards.length) % flashcards.length;
+  showChinese = false;
+  render();
+}
+
+function toggleChinese() {
+  showChinese = !showChinese;
+  render();
+}
+
+function render() {
+  const app = document.getElementById("app");
+
+  if (showList) {
+    app.innerHTML = `
+      <div class="list">
+        ${flashcards.map((c) => `
+          <div class="row">
+            <span>${c.nl}</span>
+            <span>${c.zh}</span>
+            <button onclick="speak(\`${c.zh}\`)">🔊</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  } else {
+    const c = flashcards[index];
+    app.innerHTML = `
+      <div class="card">
+        <h2>${c.nl}</h2>
+        ${showChinese ? `<p>${c.zh}</p>` : ""}
+      </div>
+
+      <div>
+        <button onclick="toggleChinese()">Toon Chinees</button>
+        <button onclick="speak(\`${c.zh}\`)">🔊 Spreek uit</button>
+      </div>
+
+      <div>
+        <button onclick="prev()">Vorige</button>
+        <button onclick="next()">Volgende</button>
+      </div>
+    `;
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
+```
